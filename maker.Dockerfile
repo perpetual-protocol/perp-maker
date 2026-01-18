@@ -1,7 +1,7 @@
 #
 # Builder stage
 #
-FROM node:16 AS builder
+FROM node:20 AS builder
 
 # Use non-root user to avoid unexpected npm behaviors.
 RUN groupadd -r perp && useradd --no-log-init --create-home -r -g perp perp
@@ -18,7 +18,7 @@ RUN npm run build
 #
 # Production stage
 #
-FROM node:16-alpine
+FROM node:20-alpine
 
 # Use non-root user to avoid unexpected npm behaviors.
 RUN addgroup perp && adduser -G perp -S -s /bin/sh -D perp perp

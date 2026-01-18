@@ -9,7 +9,7 @@ useDotenv: true
 provider:
     name: aws
     stackName: ${self:service}
-    runtime: nodejs16.x
+    runtime: nodejs20.x
     memorySize: 512
     versionFunctions: false
     stage: ${opt:stage, 'production'}
