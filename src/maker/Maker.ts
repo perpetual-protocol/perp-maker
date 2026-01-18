@@ -106,26 +106,28 @@ export class Maker extends BotService {
 
     async makerRoutine() {
         while (true) {
-            // TODO: use Promise.all()
-            for (const market of Object.values(this.marketMap)) {
-                try {
-                    const gasPrice = await this.ethService.getGasPrice()
-                    const adjustMaxGasPrice = Big(config.ADJUST_MAX_GAS_PRICE_GWEI)
-                    if (gasPrice.gt(adjustMaxGasPrice)) {
-                        this.log.jwarn({
-                            event: "GasPriceExceed",
-                            params: { gasPrice: +gasPrice, maxGasPrice: +adjustMaxGasPrice },
-                        })
-                        continue
-                    }
-                    await this.refreshOrders(market)
-                    await this.adjustLiquidity(market)
-                } catch (err: any) {
-                    await this.log.jerror({
-                        event: "AdjustLiquidityError",
-                        params: { err: err.toString() },
+            const gasPrice = await this.ethService.getGasPrice()
+            const adjustMaxGasPrice = Big(config.ADJUST_MAX_GAS_PRICE_GWEI)
+
+            if (gasPrice.gt(adjustMaxGasPrice)) {
+                this.log.jwarn({
+                    event: "GasPriceExceed",
+                    params: { gasPrice: +gasPrice, maxGasPrice: +adjustMaxGasPrice },
+                })
+            } else {
+                await Promise.all(
+                    Object.values(this.marketMap).map(async (market) => {
+                        try {
+                            await this.refreshOrders(market)
+                            await this.adjustLiquidity(market)
+                        } catch (err: any) {
+                            await this.log.jerror({
+                                event: "AdjustLiquidityError",
+                                params: { market: market.name, err: err.toString() },
+                            })
+                        }
                     })
-                }
+                )
             }
             await sleep(config.PRICE_CHECK_INTERVAL_SEC * 1000)
         }
